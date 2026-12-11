@@ -413,6 +413,54 @@ High_income_data %>%
 ```
 **this includes all organizations including those with NA values**
 
+
+
+## Percent of high asset orgs in each neighborhood type
+
+```{r}
+high_asset_percent <- df_simplified_no_zero_income %>%
+   group_by(ASSET_High_text, Neighborhood) %>% 
+   count() %>% filter(ASSET_High_text == "High Asset") %>% 
+  ungroup() %>%
+  mutate(Percent_asset_cat = round(n/sum(n)*100))
+
+low_asset_percent <-df_simplified_no_zero_income %>%
+   group_by(ASSET_High_text, Neighborhood) %>% 
+   count() %>% filter(ASSET_High_text == "Low Asset") %>% 
+  ungroup() %>%
+  mutate(Percent_asset_cat = round(n/sum(n)*100))
+
+ 
+bind_rows(high_asset_percent, low_asset_percent) %>% 
+  ggplot(aes(x= Neighborhood, y = Percent_asset_cat,  fill = ASSET_High_text)) +
+    geom_col(position = position_dodge(width = .9))+
+     scale_y_continuous(labels = function(x) paste0(x, "%")) +
+     ylim(0,100) +
+    geom_text(aes(label = paste0(Percent_asset_cat, "%")), position = position_dodge(width = .8), vjust = 0, hjust = -.5) +
+  ylab("Percent of Asset Category") +
+  theme_linedraw() +
+  scale_fill_grey() +
+  theme(legend.title = element_blank()) + coord_flip()
+
+
+bind_rows(high_asset_percent, low_asset_percent) %>% 
+  ggplot(aes(x= ASSET_High_text, y = Percent_asset_cat,  fill = Neighborhood)) +
+    geom_col(position = position_dodge(width = .9))+
+     scale_y_continuous(labels = function(x) paste0(x, "%")) +
+     ylim(0,100) +
+    geom_text(aes(label = paste0(Percent_asset_cat, "%")), position = position_dodge(width = .8), vjust = 0, hjust = -.5) +
+  ylab("Percent of Asset Category") +
+  theme_linedraw() +
+  scale_fill_grey() +
+  theme(legend.title = element_blank()) + coord_flip()
+  
+  
+```
+
+
+
+
+
 ## Chi-Square test with zeros
 First create data to make visualization easier.
 
