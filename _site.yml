@@ -9,10 +9,12 @@ navbar:
     href: 01_prepare_neighborhood_data.html
   - text: Filtering
     href: 02_filtering_data.html
-  - text: Variable Generation & Analysis
-    href: 03_analysis.html
+  - text: Variable Generation & Exploratory Analysis
+    href: 03_exploratory.html
+  - text: Analysis & Vizualization
+    href: 04_analysis.html
   - text: Maps
-    href: 04_maps.html
+    href: 05_maps.html
 
 
 output:
