@@ -6,7 +6,7 @@ library(sf)
 library(tidyverse)
 
 
-df_simplified <- read_rds(here::here("data/processed/formaps.rds")) # org and shape data
+df_simplified <- read_rds(here::here("data", "processed", "for_analysis_and_viz.rds")) # org and shape/location info
 neighborhoods_shape <- read_rds(here::here("data/processed/neighborhood_shape_data.rds"))#neighborhood stat data (read into R)
 
 ```
