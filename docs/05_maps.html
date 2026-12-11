@@ -11,7 +11,7 @@
 
 
 
-<title>04_maps.knit</title>
+<title>05_maps.knit</title>
 
 <script src="site_libs/header-attrs-2.31/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -428,10 +428,13 @@ div.tocify {
   <a href="02_filtering_data.html">Filtering</a>
 </li>
 <li>
-  <a href="03_analysis.html">Variable Generation &amp; Analysis</a>
+  <a href="03_exploratory.html">Variable Generation &amp; Exploratory Analysis</a>
 </li>
 <li>
-  <a href="04_maps.html">Maps</a>
+  <a href="04_analysis.html">Analysis &amp; Vizualization</a>
+</li>
+<li>
+  <a href="05_maps.html">Maps</a>
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
@@ -489,7 +492,7 @@ div.tocify {
 <span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a>   <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;Majority</span><span class="sc">\n</span><span class="st">Black&quot;</span> <span class="ot">=</span> <span class="st">&quot;#482677FF&quot;</span>, <span class="st">&quot;Majority</span><span class="sc">\n</span><span class="st">Non-Black&quot;</span> <span class="ot">=</span> <span class="st">&quot;#20A387FF&quot;</span>), <span class="at">na.value =</span> <span class="st">&quot;#D3D3D3&quot;</span>)<span class="sc">+</span></span>
 <span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a>    <span class="fu">theme_minimal</span>()</span>
 <span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a> neighborhood_dem</span></code></pre></div>
-<p><img src="04_maps_files/figure-html/unnamed-chunk-2-1.png" alt="" width="672" /></p>
+<p><img src="05_maps_files/figure-html/unnamed-chunk-2-1.png" alt="" width="672" /></p>
 </div>
 <div id="map-of-high-vs-low-asset-orgs" class="section level1">
 <h1>Map of High vs Low Asset Orgs</h1>
@@ -509,7 +512,7 @@ div.tocify {
 <span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a></span>
 <span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a></span>
 <span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>asset_plot_high_Vs_low_amt_orgs</span></code></pre></div>
-<p><img src="04_maps_files/figure-html/unnamed-chunk-3-1.png" alt="" width="672" /></p>
+<p><img src="05_maps_files/figure-html/unnamed-chunk-3-1.png" alt="" width="672" /></p>
 </div>
 <div id="map-of-high-vs-low-asset-orgs-1" class="section level1">
 <h1>Map of High vs Low Asset Orgs</h1>
@@ -520,7 +523,7 @@ div.tocify {
 <span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a></span>
 <span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a></span>
 <span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>asset_plot_high_Vs_low</span></code></pre></div>
-<p><img src="04_maps_files/figure-html/unnamed-chunk-4-1.png" alt="" width="672" /></p>
+<p><img src="05_maps_files/figure-html/unnamed-chunk-4-1.png" alt="" width="672" /></p>
 </div>
 <div id="map-of-different-types-of-orgs-by-asset"
 class="section level1">
@@ -530,7 +533,7 @@ class="section level1">
 <span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>    <span class="fu">theme_void</span>() <span class="sc">+</span></span>
 <span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Non-Profits in Baltimore by Type&quot;</span>) </span>
 <span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>asset_plot_all_faceted</span></code></pre></div>
-<p><img src="04_maps_files/figure-html/unnamed-chunk-5-1.png" alt="" width="672" /></p>
+<p><img src="05_maps_files/figure-html/unnamed-chunk-5-1.png" alt="" width="672" /></p>
 </div>
 <div id="high-asset-non-profits-in-baltimore-by-type"
 class="section level1">
@@ -542,7 +545,7 @@ class="section level1">
 <span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>    <span class="fu">theme_void</span>() <span class="sc">+</span></span>
 <span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;High Asset Non-Profits in Baltimore by Type&quot;</span>) </span>
 <span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>asset_plot</span></code></pre></div>
-<p><img src="04_maps_files/figure-html/unnamed-chunk-6-1.png" alt="" width="672" /></p>
+<p><img src="05_maps_files/figure-html/unnamed-chunk-6-1.png" alt="" width="672" /></p>
 </div>
 <div id="map-of-high-vs-low-asset-orgs-and-population"
 class="section level1">
@@ -552,11 +555,11 @@ class="section level1">
 <span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>neighborhood_pop </span>
 <span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a></span>
 <span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>asset_plot_high_Vs_low_amt_orgs</span></code></pre></div>
-<p><img src="04_maps_files/figure-html/unnamed-chunk-7-1.png" alt="" width="50%" /><img src="04_maps_files/figure-html/unnamed-chunk-7-2.png" alt="" width="50%" /></p>
+<p><img src="05_maps_files/figure-html/unnamed-chunk-7-1.png" alt="" width="50%" /><img src="05_maps_files/figure-html/unnamed-chunk-7-2.png" alt="" width="50%" /></p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>high_asset_orgs <span class="ot">&lt;-</span> df_simplified <span class="sc">%&gt;%</span> <span class="fu">filter</span>(ASSET_High_text <span class="sc">==</span> <span class="st">&quot;High Asset&quot;</span>) </span>
 <span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>neighborhood_pop <span class="sc">+</span> </span>
 <span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>    <span class="fu">geom_sf</span>(<span class="at">data =</span> high_asset_orgs, <span class="at">alpha =</span> <span class="fl">0.8</span>, <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">color =</span><span class="st">&quot;black&quot;</span>, <span class="at">fill =</span> <span class="st">&quot;#DCE319FF&quot;</span>)</span></code></pre></div>
-<p><img src="04_maps_files/figure-html/unnamed-chunk-8-1.png" alt="" width="672" /></p>
+<p><img src="05_maps_files/figure-html/unnamed-chunk-8-1.png" alt="" width="672" /></p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>    <span class="fu">theme_void</span>() <span class="sc">+</span></span>
 <span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>     <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;High vs Low Asset Non-Profits in Baltimore&quot;</span>) </span></code></pre></div>
 <pre><code>## &lt;theme&gt; List of 144
@@ -765,7 +768,7 @@ $(document).ready(function () {
 <!-- code folding -->
 <script>
 $(document).ready(function () {
-  window.initializeSourceEmbed("04_maps.Rmd");
+  window.initializeSourceEmbed("05_maps.Rmd");
 });
 </script>
 

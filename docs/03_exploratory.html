@@ -11,7 +11,7 @@
 
 
 
-<title>03_analysis.knit</title>
+<title>03_exploratory.knit</title>
 
 <script src="site_libs/header-attrs-2.31/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -428,10 +428,13 @@ div.tocify {
   <a href="02_filtering_data.html">Filtering</a>
 </li>
 <li>
-  <a href="03_analysis.html">Variable Generation &amp; Analysis</a>
+  <a href="03_exploratory.html">Variable Generation &amp; Exploratory Analysis</a>
 </li>
 <li>
-  <a href="04_maps.html">Maps</a>
+  <a href="04_analysis.html">Analysis &amp; Vizualization</a>
+</li>
+<li>
+  <a href="05_maps.html">Maps</a>
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
@@ -500,7 +503,7 @@ amounts.</p>
 <p>Now we will check if there are <code>NA</code> values for asset
 amounts.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">gg_miss_var</span>(df_simplified)</span></code></pre></div>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-4-1.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-4-1.png" alt="" width="672" /></p>
 <p>Yes, indeed there are…</p>
 <p>NA and zero values may mean the nonprofit did not need to submit to
 the IRS. It is impossible to know however, if a zero is actually a true
@@ -685,7 +688,7 @@ and <a href="https://www.irs.gov/pub/irs-tege/p4838.pdf">this (see page
 <span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> F990_TOTAL_ASSETS_RECENT, <span class="at">x =</span> Percent_AA)) <span class="sc">+</span></span>
 <span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;loess&quot;</span>)</span></code></pre></div>
 <pre><code>## `geom_smooth()` using formula = &#39;y ~ x&#39;</code></pre>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-16-1.png" alt="" width="672" />
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-16-1.png" alt="" width="672" />
 We can see that some of the dat points are much higher and this makes it
 challenging to see the lower data values.</p>
 <p>Now let’s look at normalized version.</p>
@@ -694,7 +697,7 @@ challenging to see the lower data values.</p>
 <span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> ASSET_AMT_log, <span class="at">x =</span> Percent_AA)) <span class="sc">+</span></span>
 <span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;loess&quot;</span>)</span></code></pre></div>
 <pre><code>## `geom_smooth()` using formula = &#39;y ~ x&#39;</code></pre>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-17-1.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-17-1.png" alt="" width="672" /></p>
 </div>
 <div id="quartile-plots" class="section level2">
 <h2>Quartile plots</h2>
@@ -703,7 +706,7 @@ challenging to see the lower data values.</p>
 <span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> ASSET_AMT_log, <span class="at">x =</span> Percent_AA)) <span class="sc">+</span></span>
 <span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> <span class="fu">facet_wrap</span>(<span class="sc">~</span> ASSET_quartile_text, <span class="at">scales =</span> <span class="st">&quot;free&quot;</span>) <span class="sc">+</span><span class="fu">geom_smooth</span>()</span></code></pre></div>
 <pre><code>## `geom_smooth()` using method = &#39;loess&#39; and formula = &#39;y ~ x&#39;</code></pre>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-18-1.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-18-1.png" alt="" width="672" /></p>
 <p>Look at log asset data for each NTEE type- <strong>remember the
 caveat that there are many organizations that are not included because
 of NA or zero value F990_TOTAL_ASSETS_RECENT</strong>. However, still we
@@ -715,7 +718,7 @@ even with this limited data.</p>
 <span id="cb31-4"><a href="#cb31-4" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> NTEE_text, <span class="at">scales =</span> <span class="st">&quot;free_y&quot;</span>) <span class="sc">+</span> </span>
 <span id="cb31-5"><a href="#cb31-5" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;lm&quot;</span>, <span class="at">se=</span><span class="cn">TRUE</span>, <span class="fu">aes</span>(<span class="at">group=</span><span class="dv">1</span>))</span></code></pre></div>
 <pre><code>## `geom_smooth()` using formula = &#39;y ~ x&#39;</code></pre>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-19-1.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-19-1.png" alt="" width="672" /></p>
 <p>Compare all organizations by neighborhood AA status for log asset
 data. <em>remember the caveat that there are many organizations that are
 not included because of NA or zero value
@@ -724,7 +727,7 @@ F990_TOTAL_ASSETS_RECENT</em></p>
 <span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> ASSET_AMT_log, <span class="at">x =</span> Neighborhood)) <span class="sc">+</span></span>
 <span id="cb33-3"><a href="#cb33-3" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>()<span class="sc">+</span> <span class="fu">geom_jitter</span>(<span class="at">width =</span> .<span class="dv">08</span>) <span class="sc">+</span> <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;lm&quot;</span>, <span class="at">se=</span><span class="cn">TRUE</span>, <span class="fu">aes</span>(<span class="at">group=</span><span class="dv">1</span>))</span></code></pre></div>
 <pre><code>## `geom_smooth()` using formula = &#39;y ~ x&#39;</code></pre>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-20-1.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-20-1.png" alt="" width="672" /></p>
 </div>
 <div id="association-tests" class="section level2">
 <h2>Association Tests</h2>
@@ -750,12 +753,12 @@ F990_TOTAL_ASSETS_RECENT</em></p>
 ## 
 ## Number of Fisher Scoring iterations: 2</code></pre>
 <div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a><span class="fu">glm</span>(<span class="at">data =</span> df_simplified_no_zero, F990_TOTAL_ASSETS_RECENT <span class="sc">~</span>Percent_AA) <span class="sc">%&gt;%</span> <span class="fu">plot</span>(<span class="at">which =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span></code></pre></div>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-21-1.png" alt="" width="672" /><img src="03_analysis_files/figure-html/unnamed-chunk-21-2.png" alt="" width="672" /><img src="03_analysis_files/figure-html/unnamed-chunk-21-3.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-21-1.png" alt="" width="672" /><img src="03_exploratory_files/figure-html/unnamed-chunk-21-2.png" alt="" width="672" /><img src="03_exploratory_files/figure-html/unnamed-chunk-21-3.png" alt="" width="672" /></p>
 <div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" tabindex="-1"></a><span class="fu">glm</span>(<span class="at">data =</span> df_simplified_no_zero, F990_TOTAL_ASSETS_RECENT <span class="sc">~</span>Percent_AA <span class="sc">+</span> Population) <span class="sc">%&gt;%</span> <span class="fu">plot</span>(<span class="at">which =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>) <span class="co"># plots indicate that there are outliers</span></span></code></pre></div>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-21-4.png" alt="" width="672" /><img src="03_analysis_files/figure-html/unnamed-chunk-21-5.png" alt="" width="672" /><img src="03_analysis_files/figure-html/unnamed-chunk-21-6.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-21-4.png" alt="" width="672" /><img src="03_exploratory_files/figure-html/unnamed-chunk-21-5.png" alt="" width="672" /><img src="03_exploratory_files/figure-html/unnamed-chunk-21-6.png" alt="" width="672" /></p>
 <div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" tabindex="-1"></a><span class="co"># now try with log version of asset amount</span></span>
 <span id="cb39-2"><a href="#cb39-2" tabindex="-1"></a><span class="fu">hist</span>(df_simplified_no_zero<span class="sc">$</span>ASSET_AMT_log)</span></code></pre></div>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-21-7.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-21-7.png" alt="" width="672" /></p>
 <div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">glm</span>(<span class="at">data =</span> df_simplified_no_zero, ASSET_AMT_log<span class="sc">~</span>Percent_AA)) </span></code></pre></div>
 <pre><code>## 
 ## Call:
@@ -776,10 +779,10 @@ F990_TOTAL_ASSETS_RECENT</em></p>
 ## 
 ## Number of Fisher Scoring iterations: 2</code></pre>
 <div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" tabindex="-1"></a><span class="fu">glm</span>(<span class="at">data =</span> df_simplified_no_zero, ASSET_AMT_log <span class="sc">~</span> Percent_AA) <span class="sc">%&gt;%</span> <span class="fu">plot</span>(<span class="at">which =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>) <span class="co"># looks much better</span></span></code></pre></div>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-21-8.png" alt="" width="672" /><img src="03_analysis_files/figure-html/unnamed-chunk-21-9.png" alt="" width="672" /><img src="03_analysis_files/figure-html/unnamed-chunk-21-10.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-21-8.png" alt="" width="672" /><img src="03_exploratory_files/figure-html/unnamed-chunk-21-9.png" alt="" width="672" /><img src="03_exploratory_files/figure-html/unnamed-chunk-21-10.png" alt="" width="672" /></p>
 <div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" tabindex="-1"></a><span class="co"># now with population</span></span>
 <span id="cb43-2"><a href="#cb43-2" tabindex="-1"></a><span class="fu">glm</span>(<span class="at">data =</span> df_simplified_no_zero, ASSET_AMT_log <span class="sc">~</span> Percent_AA <span class="sc">+</span> Population) <span class="sc">%&gt;%</span> <span class="fu">plot</span>(<span class="at">which =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>) <span class="co"># looks similar</span></span></code></pre></div>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-21-11.png" alt="" width="672" /><img src="03_analysis_files/figure-html/unnamed-chunk-21-12.png" alt="" width="672" /><img src="03_analysis_files/figure-html/unnamed-chunk-21-13.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-21-11.png" alt="" width="672" /><img src="03_exploratory_files/figure-html/unnamed-chunk-21-12.png" alt="" width="672" /><img src="03_exploratory_files/figure-html/unnamed-chunk-21-13.png" alt="" width="672" /></p>
 <div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" tabindex="-1"></a><span class="co">#nonparametric test - because the residuals looked skewed in the above qqplots</span></span>
 <span id="cb44-2"><a href="#cb44-2" tabindex="-1"></a><span class="fu">cor.test</span>(df_simplified_no_zero<span class="sc">$</span>ASSET_AMT_log, df_simplified_no_zero<span class="sc">$</span>Percent_AA, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre><code>## 
@@ -922,17 +925,17 @@ F990_TOTAL_ASSETS_RECENT</em></p>
 <span id="cb48-4"><a href="#cb48-4" tabindex="-1"></a>df_simplified_no_zero_no_outliers <span class="ot">&lt;-</span> <span class="fu">filter</span>(df_simplified_no_zero, <span class="sc">!</span>F990_TOTAL_ASSETS_RECENT <span class="sc">%in%</span> potential_outliers)</span>
 <span id="cb48-5"><a href="#cb48-5" tabindex="-1"></a></span>
 <span id="cb48-6"><a href="#cb48-6" tabindex="-1"></a><span class="fu">plot</span>(df_simplified_no_zero_no_outliers<span class="sc">$</span>ASSET_AMT_log, df_simplified_no_zero_no_outliers<span class="sc">$</span>Percent_AA)</span></code></pre></div>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-22-1.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-22-1.png" alt="" width="672" /></p>
 <div class="sourceCode" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" tabindex="-1"></a><span class="fu">ggplot</span>(df_simplified_no_zero_no_outliers, <span class="fu">aes</span>(Percent_AA, ASSET_AMT_log)) <span class="sc">+</span></span>
 <span id="cb49-2"><a href="#cb49-2" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.2</span>) <span class="sc">+</span></span>
 <span id="cb49-3"><a href="#cb49-3" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;loess&quot;</span>) <span class="co"># without outliers</span></span></code></pre></div>
 <pre><code>## `geom_smooth()` using formula = &#39;y ~ x&#39;</code></pre>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-22-2.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-22-2.png" alt="" width="672" /></p>
 <div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" tabindex="-1"></a><span class="fu">ggplot</span>(df_simplified_no_zero, <span class="fu">aes</span>(Percent_AA, ASSET_AMT_log)) <span class="sc">+</span></span>
 <span id="cb51-2"><a href="#cb51-2" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.2</span>) <span class="sc">+</span></span>
 <span id="cb51-3"><a href="#cb51-3" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;loess&quot;</span>) <span class="co"># with outliers</span></span></code></pre></div>
 <pre><code>## `geom_smooth()` using formula = &#39;y ~ x&#39;</code></pre>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-22-3.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-22-3.png" alt="" width="672" /></p>
 <div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" tabindex="-1"></a><span class="co"># notice a similar pattern with and without outliers</span></span></code></pre></div>
 <div class="sourceCode" id="cb54"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" tabindex="-1"></a><span class="co"># Check different models for scaling percent_AA, including or not including population </span></span>
 <span id="cb54-2"><a href="#cb54-2" tabindex="-1"></a></span>
@@ -1011,7 +1014,7 @@ F990_TOTAL_ASSETS_RECENT</em></p>
 ## c(0.0441935811552246, : replacement element 1 has 2340 rows to replace 1170
 ## rows</code></pre>
 <pre><code>## `geom_smooth()` using formula = &#39;y ~ x&#39;</code></pre>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-23-1.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-23-1.png" alt="" width="672" /></p>
 <div id="sensitivity-analysis" class="section level3">
 <h3>Sensitivity analysis</h3>
 <p>Now we will compare with and without outliers and with and without
@@ -1050,7 +1053,7 @@ zeros to see if our results are similar to before.</p>
 ## Warning in `[&lt;-.data.frame`(`*tmp*`, , x_vars, value = list(x =
 ## c(0.0466173696045051, : replacement element 1 has 1926 rows to replace 963 rows</code></pre>
 <pre><code>## `geom_smooth()` using formula = &#39;y ~ x&#39;</code></pre>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-24-1.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-24-1.png" alt="" width="672" /></p>
 <div class="sourceCode" id="cb94"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" tabindex="-1"></a><span class="co"># trying again with orgs with zero asset value</span></span>
 <span id="cb94-2"><a href="#cb94-2" tabindex="-1"></a></span>
 <span id="cb94-3"><a href="#cb94-3" tabindex="-1"></a>lm2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(F990_TOTAL_ASSETS_RECENT<span class="sc">+</span><span class="dv">1</span>) <span class="sc">~</span> <span class="fu">poly</span>(Percent_AA, <span class="dv">2</span>) , <span class="at">data =</span> df_simplified)</span>
@@ -1092,7 +1095,7 @@ zeros to see if our results are similar to before.</p>
 ## (`stat_smooth()`).</code></pre>
 <pre><code>## Warning: Removed 532 rows containing missing values or values outside the scale range
 ## (`geom_point()`).</code></pre>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-24-2.png" alt="" width="672" />
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-24-2.png" alt="" width="672" />
 It seems that there is a trend towards an association of assets with
 neighborhood Black population with what looks like reduced scaled assets
 for orgs in neighborhoods with a higher Black population.</p>
@@ -1104,7 +1107,7 @@ class="sourceCode r"><code class="sourceCode r"><span id="cb103-1"><a href="#cb1
 <span id="cb103-2"><a href="#cb103-2" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> ASSET_AMT_log, <span class="at">x =</span> Neighborhood)) <span class="sc">+</span></span>
 <span id="cb103-3"><a href="#cb103-3" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>()<span class="sc">+</span> <span class="fu">geom_jitter</span>(<span class="at">width =</span> .<span class="dv">08</span>) <span class="sc">+</span> <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;lm&quot;</span>, <span class="at">se=</span><span class="cn">TRUE</span>, <span class="fu">aes</span>(<span class="at">group=</span><span class="dv">1</span>)) <span class="sc">+</span> <span class="fu">facet_wrap</span>(<span class="sc">~</span>ASSET_quartile_text, <span class="at">scales =</span> <span class="st">&quot;free_y&quot;</span>)</span></code></pre></div>
 <pre><code>## `geom_smooth()` using formula = &#39;y ~ x&#39;</code></pre>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-25-1.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-25-1.png" alt="" width="672" /></p>
 <p>First we will remove geo data to make it easier to see results:</p>
 <div class="sourceCode" id="cb105"><pre
 class="sourceCode r"><code class="sourceCode r"><span id="cb105-1"><a href="#cb105-1" tabindex="-1"></a>df_simplified_no_zero <span class="ot">&lt;-</span>df_simplified_no_zero <span class="sc">%&gt;%</span> <span class="fu">st_drop_geometry</span>()</span>
@@ -1161,7 +1164,7 @@ class="sourceCode r"><code class="sourceCode r"><span id="cb110-1"><a href="#cb1
 ## Adding another scale for y, which will replace the existing scale.</code></pre>
 <div class="sourceCode" id="cb112"><pre
 class="sourceCode r"><code class="sourceCode r"><span id="cb112-1"><a href="#cb112-1" tabindex="-1"></a>quart_plot <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Quartile based on nonprofit asset amount&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Percentage of nonprofits in the asset quartile&quot;</span>)</span></code></pre></div>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-29-1.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-29-1.png" alt="" width="672" /></p>
 <p><strong>this does NOT include all organizations</strong></p>
 </div>
 </div>
@@ -1235,7 +1238,7 @@ class="sourceCode r"><code class="sourceCode r"><span id="cb121-1"><a href="#cb1
 <span id="cb121-10"><a href="#cb121-10" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.title =</span> <span class="fu">element_blank</span>())</span></code></pre></div>
 <pre><code>## Scale for y is already present.
 ## Adding another scale for y, which will replace the existing scale.</code></pre>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-33-1.png" alt="" width="672" />
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-33-1.png" alt="" width="672" />
 <strong>this includes all organizations including those with NA
 values</strong></p>
 </div>
@@ -1357,7 +1360,7 @@ class="sourceCode r"><code class="sourceCode r"><span id="cb135-1"><a href="#cb1
 ## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
 ## ℹ Use `summarise(.by = c(NTEE_text, Neighborhood))` for per-operation grouping
 ##   (`?dplyr::dplyr_by`) instead.</code></pre>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-37-1.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-37-1.png" alt="" width="672" /></p>
 <p><strong>This includes all 4,082 organizations</strong> There was no
 removal of organizations based on asset amount, just to get a sense of
 what oganizations are in Baltimore.</p>
@@ -1384,7 +1387,7 @@ class="sourceCode r"><code class="sourceCode r"><span id="cb137-1"><a href="#cb1
 ##   per-operation grouping (`?dplyr::dplyr_by`) instead.</code></pre>
 <div class="sourceCode" id="cb139"><pre
 class="sourceCode r"><code class="sourceCode r"><span id="cb139-1"><a href="#cb139-1" tabindex="-1"></a>plot2</span></code></pre></div>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-38-1.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-38-1.png" alt="" width="672" /></p>
 <p><strong>This includes all 4,082 organizations</strong> There was no
 removal of organizations based on asset amount, just to get a sense of
 what oganizations are in Baltimore.</p>
@@ -1574,11 +1577,11 @@ percentage.</p>
 class="sourceCode r"><code class="sourceCode r"><span id="cb158-1"><a href="#cb158-1" tabindex="-1"></a><span class="co"># get the neighborhood values if no removing rows for nonprofits with NA or zero assets</span></span>
 <span id="cb158-2"><a href="#cb158-2" tabindex="-1"></a></span>
 <span id="cb158-3"><a href="#cb158-3" tabindex="-1"></a>neighborhood_AAperc<span class="sc">%&gt;%</span> <span class="fu">pull</span>(Percent_AA) <span class="sc">%&gt;%</span> <span class="fu">hist</span>(<span class="at">main =</span> <span class="st">&quot;Distribution of Black population percentages across Baltimore neighborhoods&quot;</span>)</span></code></pre></div>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-45-1.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-45-1.png" alt="" width="672" /></p>
 <div class="sourceCode" id="cb159"><pre
 class="sourceCode r"><code class="sourceCode r"><span id="cb159-1"><a href="#cb159-1" tabindex="-1"></a><span class="co"># get the neighborhood values after removing rows for nonprofits with NA or zero assets</span></span>
 <span id="cb159-2"><a href="#cb159-2" tabindex="-1"></a>neighborhood_AAperc_nozero <span class="sc">%&gt;%</span> <span class="fu">pull</span>(Percent_AA) <span class="sc">%&gt;%</span> <span class="fu">hist</span>(<span class="at">main =</span> <span class="st">&quot;Distribution of Black population percentages across Baltimore neighborhoods</span><span class="sc">\n</span><span class="st"> (removed neighborhoods with only zero or NA assets)&quot;</span>)</span></code></pre></div>
-<p><img src="03_analysis_files/figure-html/unnamed-chunk-45-2.png" alt="" width="672" /></p>
+<p><img src="03_exploratory_files/figure-html/unnamed-chunk-45-2.png" alt="" width="672" /></p>
 </div>
 <div
 id="what-of-people-living-in-baltimore-neighborhoods-live-in-majority-black-neighborhoods"
@@ -1665,7 +1668,7 @@ $(document).ready(function () {
 <!-- code folding -->
 <script>
 $(document).ready(function () {
-  window.initializeSourceEmbed("03_analysis.Rmd");
+  window.initializeSourceEmbed("03_exploratory.Rmd");
 });
 </script>
 

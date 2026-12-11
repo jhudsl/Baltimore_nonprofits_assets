@@ -50,19 +50,40 @@ It is impossible to know however, if a zero is actually a true zero. NA values c
 Thus, we will recode asset amount based on a threshold of greater than or equal to 500,000 as high asset and less than 500,000 (including zero) as not high asset.
 Note we keep our NA values with this recoding.
 
+ASSET CODE/INCOME CODE TABLE
+Code Description ($)
+0 0
+1 1 to 9,999
+2 10,000 to 24,999
+3 25,000 to 99,999
+4 100,000 to 499,999
+5 500,000 to 999,999
+6 1,000,000 to 4,999,999
+7 5,000,000 to 9,999,999
+8 10,000,000 to 49,999,999
+9 50,000,000 to greater
+
 Note: F990_TOTAL_ASSETS_RECENT was ASSET_AMT with the old files
+
+Will also look at Income. Income is less stable because orgs can get large donations at random times.
 
 ```{r}
 df_simplified<-df_simplified %>%
   #create a variable about high asset amount (threshold being $500,000)
   mutate(ASSET_High = case_when(F990_TOTAL_ASSETS_RECENT   >= 500000 ~ TRUE,
                                 F990_TOTAL_ASSETS_RECENT   < 500000 ~ FALSE))
+
+df_simplified<-df_simplified %>%
+  #create a variable about high income amount (threshold being $500,000)
+  mutate(INCOME_High = case_when(F990_TOTAL_INCOME_RECENT   >= 500000 ~ TRUE,
+                                F990_TOTAL_INCOME_RECENT   < 500000 ~ FALSE))
 ```
 
 Here we can see the NA values:
 
 ```{r}
 table(df_simplified$ASSET_High, useNA = "always")
+table(df_simplified$INCOME_High, useNA = "always")
 ```
 
 Now we will replace `NA` values with `False` as well:
@@ -70,12 +91,16 @@ Now we will replace `NA` values with `False` as well:
 ```{r}
  df_simplified <- df_simplified %>%  
   mutate(ASSET_High = replace_na(ASSET_High, FALSE)) #NA values will be coded as not high asset for this analysis  (assuming that missing values are not high, because they would likely have a gross receipt of greater than 50000 and would be required to apply (although not everyone will still apply who should))
+
+df_simplified <- df_simplified %>%  
+  mutate(INCOME_High = replace_na(INCOME_High, FALSE))
 ```
 
 Check that this worked and that there are no NA values now:
 
 ```{r}
 table(df_simplified$ASSET_High, useNA = "always")
+table(df_simplified$INCOME_High, useNA = "always")
 ```
 
 Now we will convert these to text as another variable and also create a log version of the asset amount to compress the scale, as plots and analysis may be easier to interpret if there are many values that are high or low.
@@ -86,6 +111,12 @@ Now we will convert these to text as another variable and also create a log vers
                                      ASSET_High  == FALSE ~ "Low Asset")) %>%
   # we will also create new log of asset amount variable
   mutate(ASSET_AMT_log = log(F990_TOTAL_ASSETS_RECENT)) # for assets of zero will be neg inf- so likely good to filter out if using this
+
+ df_simplified<-df_simplified %>%
+  mutate(INCOME_High_text = case_when(INCOME_High  == TRUE ~ "High INCOME",
+                                     INCOME_High  == FALSE ~ "Low INCOME")) %>%
+  # we will also create new log of asset amount variable
+  mutate(INCOME_AMT_log = log(F990_TOTAL_INCOME_RECENT)) # for assets of zero will be neg inf- so likely good to filter out if using this
 ```
 
 ## Neighborhood category
