@@ -189,6 +189,38 @@ table(df_simplified_no_removal$ASSET_quartile, useNA = "always")
 df_simplified_no_removal %>% group_by(ASSET_quartile_text) %>% reframe(range = range(F990_TOTAL_ASSETS_RECENT))
 ```
 
+## Filtering data
+
+We first remove organizations with zero assets because we don't know if zero values are real. If assets are under 50,000, organizations can report as zero also.
+
+Similarly, NA values could be anything between 0 and less than 50,000. Thus we aren't sure what those asset amounts are.
+```{r}
+ # make a new dataframe without zeros and NA asset amounts
+df_simplified_no_zero<-df_simplified %>%
+    drop_na(F990_TOTAL_ASSETS_RECENT) %>% #redundant but shows we are dropping NA values
+    filter(F990_TOTAL_ASSETS_RECENT>0)  # F990_TOTAL_ASSETS_RECENT must be greater than zero
+
+# Check if we have any zero values left for income
+  
+#df_simplified_no_zero %>% filter(F990_TOTAL_INCOME_RECENT == 0) # yes we do
+
+# do the same for income
+df_simplified_no_zero_income <-df_simplified %>%
+    drop_na(F990_TOTAL_INCOME_RECENT) %>% #redundant but shows we are dropping NA values
+    filter(F990_TOTAL_INCOME_RECENT>0)  
+```
+
+
+Without removal (except NAs)
+```{r}
+
+df_simplified_no_removal<-df_simplified %>%
+    drop_na(F990_TOTAL_ASSETS_RECENT)  #dropping NA values
+
+any(is.na(df_simplified_no_removal$F990_TOTAL_INCOME_RECENT)) # looks like we dropped the NA values for income already
+  
+```
+
 Turns out this doesn't really work well, as we don't know if the values of 0  are real or for orgs that had a gross receipt of below 50,000 and didn't have to report total assets. So we will stick with our removal.
 
 ## National Taxonomy of Exempt Entities (NTEE) recoding
