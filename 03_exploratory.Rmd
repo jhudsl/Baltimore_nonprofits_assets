@@ -267,6 +267,7 @@ df_simplified_no_zero <-df_simplified_no_zero %>%
 
 ```{r}
 write_rds(df_simplified, file = "data/processed/for_analysis_and_viz.rds")
-write_rds(df_simplified_no_zero, file = "data/processed/for_analysis_and_viz_no_zero.rds")
+write_rds(df_simplified_no_zero_income, file = "data/processed/for_analysis_and_viz_no_zero_income.rds")
+write_rds(df_simplified_no_zero, file = "data/processed/for_analysis_and_viz_no_zero_assets.rds")
 ```
 

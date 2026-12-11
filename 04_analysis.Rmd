@@ -12,8 +12,8 @@ library(sf)
 First let's get our processed data:
 ```{r}
 df_simplified <- read_rds(here::here("data", "processed", "for_analysis_and_viz.rds")) # org and shape/location info
-df_simplified_no_zero <- read_rds(here::here("data", "processed", "for_analysis_and_viz_no_zero.rds")) # org and shape/location info
-
+df_simplified_no_zero <- read_rds(here::here("data", "processed", "for_analysis_and_viz_no_zero_assets.rds")) # org and shape/location info
+df_simplified_no_zero <- read_rds(here::here("data", "processed", "for_analysis_and_viz_no_zero_income.rds")) # org and shape/location info
 ```
 
 
@@ -182,7 +182,9 @@ High_income_data %>%
 ```
 **this includes all organizations including those with NA values**
 
-## Percent of high asset orgs in each neighborhood type - Avocado start here
+
+## Percent of high asset orgs in each neighborhood type
+
 
 ```{r}
 high_asset_percent <- df_simplified_no_zero_income %>%
