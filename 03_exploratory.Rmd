@@ -7,7 +7,6 @@ library(naniar)
 library(sf)
 ```
 
-# Data Analysis
 
 First let's get our processed data:
 ```{r}
@@ -51,19 +50,40 @@ It is impossible to know however, if a zero is actually a true zero. NA values c
 Thus, we will recode asset amount based on a threshold of greater than or equal to 500,000 as high asset and less than 500,000 (including zero) as not high asset.
 Note we keep our NA values with this recoding.
 
+ASSET CODE/INCOME CODE TABLE
+Code Description ($)
+0 0
+1 1 to 9,999
+2 10,000 to 24,999
+3 25,000 to 99,999
+4 100,000 to 499,999
+5 500,000 to 999,999
+6 1,000,000 to 4,999,999
+7 5,000,000 to 9,999,999
+8 10,000,000 to 49,999,999
+9 50,000,000 to greater
+
 Note: F990_TOTAL_ASSETS_RECENT was ASSET_AMT with the old files
+
+Will also look at Income. Income is less stable because orgs can get large donations at random times.
 
 ```{r}
 df_simplified<-df_simplified %>%
   #create a variable about high asset amount (threshold being $500,000)
   mutate(ASSET_High = case_when(F990_TOTAL_ASSETS_RECENT   >= 500000 ~ TRUE,
                                 F990_TOTAL_ASSETS_RECENT   < 500000 ~ FALSE))
+
+df_simplified<-df_simplified %>%
+  #create a variable about high income amount (threshold being $500,000)
+  mutate(INCOME_High = case_when(F990_TOTAL_INCOME_RECENT   >= 500000 ~ TRUE,
+                                F990_TOTAL_INCOME_RECENT   < 500000 ~ FALSE))
 ```
 
 Here we can see the NA values:
 
 ```{r}
 table(df_simplified$ASSET_High, useNA = "always")
+table(df_simplified$INCOME_High, useNA = "always")
 ```
 
 Now we will replace `NA` values with `False` as well:
@@ -71,12 +91,16 @@ Now we will replace `NA` values with `False` as well:
 ```{r}
  df_simplified <- df_simplified %>%  
   mutate(ASSET_High = replace_na(ASSET_High, FALSE)) #NA values will be coded as not high asset for this analysis  (assuming that missing values are not high, because they would likely have a gross receipt of greater than 50000 and would be required to apply (although not everyone will still apply who should))
+
+df_simplified <- df_simplified %>%  
+  mutate(INCOME_High = replace_na(INCOME_High, FALSE))
 ```
 
 Check that this worked and that there are no NA values now:
 
 ```{r}
 table(df_simplified$ASSET_High, useNA = "always")
+table(df_simplified$INCOME_High, useNA = "always")
 ```
 
 Now we will convert these to text as another variable and also create a log version of the asset amount to compress the scale, as plots and analysis may be easier to interpret if there are many values that are high or low.
@@ -87,6 +111,12 @@ Now we will convert these to text as another variable and also create a log vers
                                      ASSET_High  == FALSE ~ "Low Asset")) %>%
   # we will also create new log of asset amount variable
   mutate(ASSET_AMT_log = log(F990_TOTAL_ASSETS_RECENT)) # for assets of zero will be neg inf- so likely good to filter out if using this
+
+ df_simplified<-df_simplified %>%
+  mutate(INCOME_High_text = case_when(INCOME_High  == TRUE ~ "High INCOME",
+                                     INCOME_High  == FALSE ~ "Low INCOME")) %>%
+  # we will also create new log of asset amount variable
+  mutate(INCOME_AMT_log = log(F990_TOTAL_INCOME_RECENT)) # for assets of zero will be neg inf- so likely good to filter out if using this
 ```
 
 ## Neighborhood category
@@ -159,6 +189,38 @@ table(df_simplified_no_removal$ASSET_quartile, useNA = "always")
 df_simplified_no_removal %>% group_by(ASSET_quartile_text) %>% reframe(range = range(F990_TOTAL_ASSETS_RECENT))
 ```
 
+## Filtering data
+
+We first remove organizations with zero assets because we don't know if zero values are real. If assets are under 50,000, organizations can report as zero also.
+
+Similarly, NA values could be anything between 0 and less than 50,000. Thus we aren't sure what those asset amounts are.
+```{r}
+ # make a new dataframe without zeros and NA asset amounts
+df_simplified_no_zero<-df_simplified %>%
+    drop_na(F990_TOTAL_ASSETS_RECENT) %>% #redundant but shows we are dropping NA values
+    filter(F990_TOTAL_ASSETS_RECENT>0)  # F990_TOTAL_ASSETS_RECENT must be greater than zero
+
+# Check if we have any zero values left for income
+  
+#df_simplified_no_zero %>% filter(F990_TOTAL_INCOME_RECENT == 0) # yes we do
+
+# do the same for income
+df_simplified_no_zero_income <-df_simplified %>%
+    drop_na(F990_TOTAL_INCOME_RECENT) %>% #redundant but shows we are dropping NA values
+    filter(F990_TOTAL_INCOME_RECENT>0)  
+```
+
+
+Without removal (except NAs)
+```{r}
+
+df_simplified_no_removal<-df_simplified %>%
+    drop_na(F990_TOTAL_ASSETS_RECENT)  #dropping NA values
+
+any(is.na(df_simplified_no_removal$F990_TOTAL_INCOME_RECENT)) # looks like we dropped the NA values for income already
+  
+```
+
 Turns out this doesn't really work well, as we don't know if the values of 0  are real or for orgs that had a gross receipt of below 50,000 and didn't have to report total assets. So we will stick with our removal.
 
 ## National Taxonomy of Exempt Entities (NTEE) recoding
@@ -201,532 +263,10 @@ df_simplified_no_zero <-df_simplified_no_zero %>%
     TRUE~ "Other")) # everything else will be Other
 ```
 
-## Save data for maps
+## Save data
 
 ```{r}
-write_rds(df_simplified, file = "data/processed/formaps.rds")
-write_rds(df_simplified_no_zero, file = "data/processed/formaps_nozero.rds")
-```
-
-# Visualizations and Analysis
-
-## Deeper possible visualizations 
-
-First without log normalization figure:
-```{r}
-df_simplified_no_zero %>% 
-ggplot(aes(y = F990_TOTAL_ASSETS_RECENT, x = Percent_AA)) +
-  geom_point() + geom_smooth(method = "loess")
-
-```
-We can see that some of the dat points are much higher and this makes it challenging to see the lower data values. 
-
-Now let's look at normalized version.
-
-Overall log Asset amount figure:
-```{r}
-df_simplified_no_zero %>% 
-ggplot(aes(y = ASSET_AMT_log, x = Percent_AA)) +
-  geom_point() + geom_smooth(method = "loess")
-
-
-```
-
-
-
-## Quartile plots
-
-
-Quartiles with log asset data:
-```{r}
-df_simplified_no_zero %>% 
-ggplot(aes(y = ASSET_AMT_log, x = Percent_AA)) +
-  geom_point() + facet_wrap(~ ASSET_quartile_text, scales = "free") +geom_smooth()
-```
-
-
-
-Look at log asset data for each NTEE type- **remember the caveat that there are many organizations that are not included because of NA or zero value F990_TOTAL_ASSETS_RECENT**. However, still we can see that some categories show a trend towards lower amount of assets even with this limited data.
-
-```{r}
-df_simplified_no_zero %>% drop_na(NTEE_text) %>%
-  ggplot(aes(y = ASSET_AMT_log, x = Neighborhood)) +
-  geom_boxplot()+ geom_jitter(width = .08) + 
-  facet_wrap(~ NTEE_text, scales = "free_y") + 
-  geom_smooth(method = "lm", se=TRUE, aes(group=1))
-```
-
-Compare all organizations by neighborhood AA status for log asset data. *remember the caveat that there are many organizations that are not included because of NA or zero value F990_TOTAL_ASSETS_RECENT*
-
-```{r}
-df_simplified_no_zero %>% 
-  ggplot(aes(y = ASSET_AMT_log, x = Neighborhood)) +
-  geom_boxplot()+ geom_jitter(width = .08) + geom_smooth(method = "lm", se=TRUE, aes(group=1))
-```
-
-## Association Tests
-
-```{r}
-#recall that we can't differentiate not submitting as a zero value vs zero assets (true zero assets is also unlikely, solikely means they didn't submit)
-#starting with a more basic model and checking assumptions
-summary(glm(data = df_simplified_no_zero, F990_TOTAL_ASSETS_RECENT ~Percent_AA)) 
-glm(data = df_simplified_no_zero, F990_TOTAL_ASSETS_RECENT ~Percent_AA) %>% plot(which = 1:3)
-glm(data = df_simplified_no_zero, F990_TOTAL_ASSETS_RECENT ~Percent_AA + Population) %>% plot(which = 1:3) # plots indicate that there are outliers
-
-# now try with log version of asset amount
-hist(df_simplified_no_zero$ASSET_AMT_log)
-summary(glm(data = df_simplified_no_zero, ASSET_AMT_log~Percent_AA)) 
-glm(data = df_simplified_no_zero, ASSET_AMT_log ~ Percent_AA) %>% plot(which = 1:3) # looks much better
-
-# now with population
-glm(data = df_simplified_no_zero, ASSET_AMT_log ~ Percent_AA + Population) %>% plot(which = 1:3) # looks similar
-
-```
-
-
-
-```{r}
-#nonparametric test - because the residuals looked skewed in the above qqplots
-cor.test(df_simplified_no_zero$ASSET_AMT_log, df_simplified_no_zero$Percent_AA, method = "spearman", exact = FALSE)
-
-sorted_data <- arrange(df_simplified_no_zero, desc(F990_TOTAL_ASSETS_RECENT))
-glimpse(sorted_data)
-
-## seem to have many outliers for asset amount
-
-potential_outliers <- boxplot(df_simplified_no_zero$F990_TOTAL_ASSETS_RECENT, plot=FALSE)$out
-df_simplified_no_zero_no_outliers <- filter(df_simplified_no_zero, !F990_TOTAL_ASSETS_RECENT %in% potential_outliers)
-
-plot(df_simplified_no_zero_no_outliers$ASSET_AMT_log, df_simplified_no_zero_no_outliers$Percent_AA)
-
-ggplot(df_simplified_no_zero_no_outliers, aes(Percent_AA, ASSET_AMT_log)) +
-  geom_point(alpha = 0.2) +
-  geom_smooth(method = "loess") # without outliers
-
-ggplot(df_simplified_no_zero, aes(Percent_AA, ASSET_AMT_log)) +
-  geom_point(alpha = 0.2) +
-  geom_smooth(method = "loess") # with outliers
-
-# notice a similar pattern with and without outliers
-```
-
-
-```{r}
-# Check different models for scaling percent_AA, including or not including population 
-
-
-lm1 <- lm(ASSET_AMT_log~ Percent_AA, data = df_simplified_no_zero)
-lm2 <- lm(ASSET_AMT_log ~ poly(Percent_AA, 2), data = df_simplified_no_zero)
-
-anova(lm1, lm2)
-AIC(lm1)
-AIC(lm2) # slightly lower and therefore possibly better model
-summary(lm1)$adj.r.squared
-summary(lm2)$adj.r.squared # slightly higher so possibly better model
-
-
-# now log scale of Percent_AA vs poly_AA
-
-lm1 <- lm(log(F990_TOTAL_ASSETS_RECENT) ~ log(Percent_AA +1), data = df_simplified_no_zero)
-lm2 <- lm(log(F990_TOTAL_ASSETS_RECENT) ~ poly(Percent_AA, 2), data = df_simplified_no_zero)
-anova(lm1, lm2) # significant, poly scaling of Percent_AA seems to be better than log
-AIC(lm1)
-AIC(lm2) # lower and therefore suggests this model is better
-
-summary(lm1)$adj.r.squared
-summary(lm2)$adj.r.squared # higher so possibly better model
-
-#adding population seems to weaken the model 
-lm1 <- lm(log(F990_TOTAL_ASSETS_RECENT) ~ poly(Percent_AA, 2), data = df_simplified_no_zero)
-lm2 <- lm(log(F990_TOTAL_ASSETS_RECENT) ~ poly(Percent_AA, 2) + log(Population), data = df_simplified_no_zero)
-anova(lm1, lm2) # not significant - adding population does not appear to be better
-AIC(lm1)
-AIC(lm2) # slightly higher, does not seem to be a better model
-summary(lm1)$adj.r.squared
-summary(lm2)$adj.r.squared # this is slightly higher than above
-
-ggplot(df_simplified_no_zero, aes(poly(Percent_AA,2), log(F990_TOTAL_ASSETS_RECENT))) +
-  geom_point(alpha = 0.2) +
-  geom_smooth(method = "loess")
-
-```
-
-
-### Sensitivity analysis 
-
-Now we will compare with and without outliers and with and without zeros to see if our results are similar to before. 
-```{r}
-
-
-# trying again without possible outliers
-
-lm2 <- lm(log(F990_TOTAL_ASSETS_RECENT) ~ poly(Percent_AA, 2), data = df_simplified_no_zero_no_outliers)
-summary(lm2)
-ggplot(df_simplified_no_zero_no_outliers, aes(poly(Percent_AA,2), log(F990_TOTAL_ASSETS_RECENT))) +
-  geom_point(alpha = 0.2) +
-  geom_smooth(method = "loess")
-
-# trying again with orgs with zero asset value
-
-lm2 <- lm(log(F990_TOTAL_ASSETS_RECENT+1) ~ poly(Percent_AA, 2) , data = df_simplified)
-summary(lm2) #need plus 1 for log of zero
-ggplot(df_simplified, aes(poly(Percent_AA,2), log(F990_TOTAL_ASSETS_RECENT+1))) +
-  geom_point(alpha = 0.2) +
-  geom_smooth(method = "loess")
-
-```
-It seems that there is a trend towards an association of assets with neighborhood Black population with what looks like reduced scaled assets for orgs in neighborhoods with a higher Black population.
-
-Look at quartiles with log asset data:
-*remember the caveat that there are many organizations that are not included because of NA or zero value F990_TOTAL_ASSETS_RECENT*
-
-```{r}
-df_simplified_no_zero %>%
-  ggplot(aes(y = ASSET_AMT_log, x = Neighborhood)) +
-  geom_boxplot()+ geom_jitter(width = .08) + geom_smooth(method = "lm", se=TRUE, aes(group=1)) + facet_wrap(~ASSET_quartile_text, scales = "free_y")
-
-```
-
-First we will remove geo data to make it easier to see results:
-
-```{r}
-df_simplified_no_zero <-df_simplified_no_zero %>% st_drop_geometry()
-df_simplified <-df_simplified %>% st_drop_geometry()
-```
-
-
-First create data to make visualization easier
-*caveat for the data:  that there are many organizations that are not included because of NA or zero value F990_TOTAL_ASSETS_RECENT*
-
-```{r}
-quartile_data <-df_simplified_no_zero %>% 
-  group_by(ASSET_quartile_text, Neighborhood) %>% 
-  count()
-quartile_data
-```
-
-Create percentage variable for each quantile
-```{r}
-quartile_data <- quartile_data %>%
-  group_by(ASSET_quartile_text) %>% 
-  mutate(Percent  = round(n/sum(n)*100)) 
-quartile_data
-```
-
-Visuals...of the above data:
-
-```{r}
-
-quart_plot <- quartile_data %>% 
-  ggplot(aes(x= ASSET_quartile_text, y = Percent,  fill = Neighborhood)) + 
-    geom_col(position = position_dodge(width = .9))+
-     scale_y_continuous(labels = function(x) paste0(x, "%")) +
-     ylim(0,100) +
-    scale_fill_grey() +
-    theme_linedraw() +
-    geom_text(aes(label = paste0(Percent, "%")), position = position_dodge(width = .9), vjust = -.5) 
-
-
-quart_plot + labs(x = "Quartile based on nonprofit asset amount", y = "Percentage of nonprofits in the asset quartile")
-
-```
-
-**this does NOT include all organizations**
-
-
-## Overall Percentage Plot
-
-First let's get a count of each - **NOTE we are keeping zero values and NA as low asset**!
-The NA neighborhood means there is only one neighborhood that did not fit the categories or have information. We can drop this neighborhood.
-```{r}
-df_simplified %>%
-  count(ASSET_High_text, Neighborhood)
-
-df_simplified <-df_simplified %>%
-  drop_na(Neighborhood)
-
-df_simplified %>%
-  count(ASSET_High_text, Neighborhood)
-```
-
-
-```{r}
-High_asset_data <-df_simplified %>% 
-  group_by(ASSET_High_text, Neighborhood) %>% 
-  count() 
-High_asset_data
-```
-
-Create percentage variable for each category:
-```{r}
-High_asset_data <- High_asset_data %>%
-  group_by(Neighborhood) %>% 
-  mutate(Percent_AA_cat = round(n/sum(n)*100)) 
-High_asset_data
-```
-
-Visuals...of the above data:
-
-```{r}
-
-High_asset_data %>% 
-  ggplot(aes(x= Neighborhood, y = Percent_AA_cat,  fill = ASSET_High_text)) + 
-    geom_col(position = position_dodge(width = .9))+
-     scale_y_continuous(labels = function(x) paste0(x, "%")) +
-     ylim(0,100) +
-    geom_text(aes(label = paste0(Percent_AA_cat, "%")), position = position_dodge(width = .9), vjust = -.5) +
-  ylab("Percent of Neighborhood Category") +
-  theme_linedraw() +
-  scale_fill_grey() +
-  theme(legend.title = element_blank())
-```
-**this includes all organizations including those with NA values**
-
-## High vs non asset by category
-First create data to make visualization easier.
-
-```{r}
-High_asset_data <-df_simplified %>%
-  group_by(ASSET_High_text, Neighborhood, NTEE_text) %>% 
-  count()
-High_asset_data
-
-contingency_table <- table( df_simplified$Majority_AA, df_simplified$ASSET_High_text)
-print(contingency_table)
-
-independence_results <- chisq.test(contingency_table)
-print(independence_results)
-
-#Create percentage variable for each category
-High_asset_data <- High_asset_data %>%
-  group_by(NTEE_text) %>% 
-  mutate(Percent_ntee_cat = round(n/sum(n)*100)) 
-High_asset_data
-
-
-```
-
-Visuals...of the above data:
-
-```{r, eval = FALSE}
-
-High_asset_data %>% 
-  ggplot(aes(x= Neighborhood, y = Percent_ntee_cat,  fill = ASSET_High_text)) + 
-    geom_col(position = position_dodge(width = .9))+
-     scale_y_continuous(labels = function(x) paste0(x, "%")) +
-    ylim(0, 100) +
-    geom_text(aes(label = paste0(Percent_ntee_cat, "%")), position = position_dodge(width = .9), vjust = -.5) + facet_wrap(~NTEE_text) +
-  theme_linedraw() +
-  scale_fill_grey() +
-  theme(legend.title = element_blank()) +
-  ylab("Percentage for each category")
-
-```
-
-**this includes all 4,082 organizations**
-
-## Count plots/Tables
-
-### Different kinds of orgs
-
-```{r}
-
-df_simplified %>% group_by(NTEE_text) %>%summarize(count = n()) %>% 
- mutate(Percentage = round(count/sum(count)*100, digits = 2)) %>%
-  arrange(NTEE_text)
-
-Total_NTEE <-df_simplified %>% group_by(NTEE_text) %>%summarize(total_count = n()) %>% 
-  arrange(NTEE_text)
-
-```
-
-
-```{r}
-df_simplified %>% 
-  group_by(NTEE_text, Neighborhood) %>%
-  summarize(count = n()) %>% 
-  mutate(NTEE_text = as_factor(NTEE_text)) %>%
-  ggplot(aes(x = fct_reorder(NTEE_text, count, min), y = count , fill = Neighborhood)) + 
-  scale_fill_viridis_d() +
-  geom_col(position =position_dodge(width = .9))  + 
-  ylab ("Number of Organizations") +
-  theme_linedraw() +
-  theme(axis.text.x = element_text(angle = 60, vjust = .5),
-        axis.title.x = element_blank()) +
-  scale_fill_grey()
-
-
- 
-```
-
-
-**This includes all 4,082 organizations** There was no removal of organizations based on asset amount, just to get a sense of what oganizations are in Baltimore.
-
-
-
-```{r}
-
-plot2 <- df_simplified %>% 
-    mutate(NTEE_text = as_factor(NTEE_text),
-         NTEE_text = forcats::fct_relevel(NTEE_text, "International Affairs", "Environment/Animals", "Arts", "Religious", "Health","Education", "Societal Benefit", "Human Services", "Other", "Unclassified" )) %>%
-  group_by(NTEE_text, Neighborhood, ASSET_High_text) %>%
-  summarize(count = n()) %>% 
-  ggplot(aes(x = NTEE_text, y = count , fill = Neighborhood)) + 
-  geom_col(position =position_dodge(width = .9))  + 
-  facet_grid(rows = vars(ASSET_High_text)) +
-  ylab ("Number of Organizations") +
-  theme_linedraw() +
-  theme(axis.text.x = element_text(angle = 60, vjust = .5),
-        axis.title.x = element_blank()) +
-  scale_fill_grey()
-  
-plot2
-
-```
-
-
-**This includes all 4,082 organizations** There was no removal of organizations based on asset amount, just to get a sense of what oganizations are in Baltimore.
-
-
-### High Asset Orgs
- 
-Based on Asset Amount (F990_TOTAL_ASSETS_RECENT)
-
-```{r}
-High_counts <- df_simplified %>% 
-    mutate(NTEE_text = as_factor(NTEE_text),
-        NTEE_text = forcats::fct_relevel(NTEE_text, "International Affairs", "Environment/Animals", "Arts", "Religious", "Health","Education", "Societal Benefit", "Human Services", "Other", "Unclassified" )) %>%
-  summarize(count = n(), .by = c(NTEE_text, ASSET_High_text)) %>% filter(ASSET_High_text == "High Asset")
-
-High_counts
-  
-full_join(Total_NTEE, High_counts, join_by(NTEE_text)) %>%
-   mutate("Percentage_of_each_code" = round(count/total_count *100, digits = 2)) %>%
-  arrange(NTEE_text) 
-```
-
-Based on BMF_ASSET_CODE (Where 5 means >=500,000)
-
-```{r}
-High_counts <- df_simplified %>% 
-    mutate(NTEE_text = as_factor(NTEE_text),
-        NTEE_text = forcats::fct_relevel(NTEE_text, "International Affairs", "Environment/Animals", "Arts", "Religious", "Health","Education", "Societal Benefit", "Human Services", "NA" )) %>%
-  mutate(ASSET_CD_High = case_when(BMF_ASSET_CODE >= 5 ~ "High",
-                                   BMF_ASSET_CODE < 5 ~ "Low")) %>%
-  group_by(NTEE_text, ASSET_CD_High) %>%
-  summarize(count = n()) %>% filter(ASSET_CD_High == "High") %>%
-    mutate(NTEE_text = str_replace(string = NTEE_text, pattern = "NA", replacement = "Unclassified"))
-
-High_counts
-  
-full_join(Total_NTEE, High_counts, join_by(NTEE_text)) %>%
-   mutate("Percentage_of_each_code" = round(count/total_count *100, digits = 2)) %>%
-  arrange(NTEE_text) 
-```
-
-### Counts across neighborhood type and NTEE
-
-   BMF_ASSET_CODE was ASSET_CD in older raw files
-   
-```{r}
-Count_by_neighborhood_type <- df_simplified %>% 
-    mutate(NTEE_text = as_factor(NTEE_text),
-        NTEE_text = forcats::fct_na_value_to_level(NTEE_text, level = "Unclassified"),   
-        NTEE_text = forcats::fct_relevel(NTEE_text, "International Affairs", "Environment/Animals", "Arts", "Religious", "Health","Education", "Societal Benefit", "Human Services", "Unclassified")) %>%
-  mutate(ASSET_CD_High = case_when(BMF_ASSET_CODE >= 5 ~ "High",
-                                   BMF_ASSET_CODE < 5 ~ "Low")) %>%
-  summarize(count = n(), .by = c(NTEE_text, Majority_AA)) %>% arrange(NTEE_text)
-
-Count_by_neighborhood_type
-```
-
-
-```{r}
-
-renamed_perc_data <-full_join(Total_NTEE, Count_by_neighborhood_type) %>%
-   mutate("Percentage_of_each_code" = round(count/total_count *100, digits = 2)) %>%
-  arrange(NTEE_text) %>%
-  pivot_wider(names_from = Majority_AA, values_from = count:Percentage_of_each_code) %>% 
-  dplyr::select(NTEE_text, total_count, count_Yes, Percentage_of_each_code_Yes,  count_No, Percentage_of_each_code_No) %>%
-  pivot_longer(-NTEE_text) %>%
-  mutate(name = case_when(
-            name == "total_count" ~ "Total",
-            name == "count_Yes" ~"Count_Majority_Black",
-            name == "Percentage_of_each_code_Yes" ~ "Perc_Maj_Black",
-            name == "count_No" ~ "Count_Non_Black",
-            name == "Percentage_of_each_code_No" ~ "Perc_Non_Black"))
- 
-```
-
-```{r}
-  renamed_perc_data  %>%
-  pivot_wider(names_from = name, values_from = value) %>%
-  mutate(ratio = Count_Majority_Black/Count_Non_Black)
-
-
-```
-
-## Distribution of percent AA 
-
-Now to take a look at if 50% African American makes sense. What do the neighborhoods look like?
-
-Name was neighborhood name in the old data
-
-```{r}
-
-# get the neighborhood values if no removing rows for nonprofits with NA or zero assets
-neighborhood_AAperc <- df_simplified %>% 
- distinct(Name, Percent_AA)
-
-# get the neighborhood values after removing rows for nonprofits with NA or zero assets
-neighborhood_AAperc_nozero <- df_simplified_no_zero %>% 
- distinct(Name, Percent_AA)
-```
-
-
-We can see that there are many neighborhoods that have a more extreme percentage.
-
-```{r}
-
-# get the neighborhood values if no removing rows for nonprofits with NA or zero assets
-
-neighborhood_AAperc%>% pull(Percent_AA) %>% hist(main = "Distribution of Black population percentages across Baltimore neighborhoods")
-
-# get the neighborhood values after removing rows for nonprofits with NA or zero assets
-neighborhood_AAperc_nozero %>% pull(Percent_AA) %>% hist(main = "Distribution of Black population percentages across Baltimore neighborhoods\n (removed neighborhoods with only zero or NA assets)")
-
-```
-
-## What % of people living in Baltimore neighborhoods live in majority black neighborhoods
-
-
-```{r}
-#start with the raw neighborhood statistical area data and use it to get population estimates 
-neighborhoods <- read_csv(here::here("data", "Neighborhood_Statistical_Area_(NSA)_Boundaries.csv"))
-
-Black_majority_neighborhoods <-neighborhoods%>% mutate(Percent_AA = 
-           round(Blk_AfAm/Population*100, digits = 2)) %>%filter(Percent_AA>=50) %>% pull(Name)
-
-length(Black_majority_neighborhoods) # number of black majority neighborhoods
-
-Not_Black_majority_neighborhoods <-neighborhoods%>% mutate(Percent_AA = 
-           round(Blk_AfAm/Population*100, digits = 2)) %>% filter(Percent_AA<50) %>% pull(Name)
-
-length(Not_Black_majority_neighborhoods)
-
-pop_in_black_neighborhoods <-filter(neighborhoods, Name %in% Black_majority_neighborhoods) %>% pull(Population) %>% sum()
-# estimate of population living in Black majority neighborhoods
-pop_in_black_neighborhoods
-
-pop_not_in_black_neighborhoods <- filter(neighborhoods, !(Name %in% Black_majority_neighborhoods)) %>% pull(Population) %>% sum(na.rm = TRUE)
-
-#estimate of population living in not Black majority neighborhoods
-pop_not_in_black_neighborhoods
-
-pop_in_black_neighborhoods/(pop_in_black_neighborhoods+pop_not_in_black_neighborhoods)*100
-
-total_pop_est <- pop_not_in_black_neighborhoods+pop_not_in_black_neighborhoods
-
-
+write_rds(df_simplified, file = "data/processed/for_analysis_and_viz.rds")
+write_rds(df_simplified_no_zero, file = "data/processed/for_analysis_and_viz_no_zero.rds")
 ```
 
